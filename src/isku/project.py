@@ -42,9 +42,18 @@ class ProjectionTemplate(Protocol):
 # This dataclass is a quick and simple way to get a concrete instance of the protocol.
 @dataclass(frozen=True)
 class _SimpleProjectionTemplate(ProjectionTemplate):
-    pre_project: Callable[[xr.Dataset], xr.Dataset]
-    project: Callable[[xr.Dataset], xr.Dataset]
-    post_project: Callable[[xr.Dataset], xr.Dataset]
+    pre_fn: Callable[[xr.Dataset], xr.Dataset]
+    project_fn: Callable[[xr.Dataset], xr.Dataset]
+    post_fn: Callable[[xr.Dataset], xr.Dataset]
+
+    def pre_project(self, ds: xr.Dataset) -> xr.Dataset:
+        return self.pre_fn(ds)
+
+    def project(self, ds: xr.Dataset) -> xr.Dataset:
+        return self.project_fn(ds)
+
+    def post_project(self, ds: xr.Dataset) -> xr.Dataset:
+        return self.post_fn(ds)
 
 
 def build_projection_template(
@@ -64,9 +73,9 @@ def build_projection_template(
     ProjectionTemplate: Technical ProjectionTemplate protocol.
     """
     return _SimpleProjectionTemplate(
-        pre_project=pre,
-        project=project,
-        post_project=post,
+        pre_fn=pre,
+        project_fn=project,
+        post_fn=post,
     )
 
 
