@@ -57,8 +57,14 @@ class RegionExtractor(Protocol):
 # This dataclass is a quick and simple way to get a concrete instance of the protocol.
 @dataclass(frozen=True)
 class _SimpleExtractionTemplate(ExtractionTemplate):
-    pre_extract: Callable[[xr.Dataset], xr.Dataset]
-    post_extract: Callable[[xr.Dataset], xr.Dataset]
+    pre_fn: Callable[[xr.Dataset], xr.Dataset]
+    post_fn: Callable[[xr.Dataset], xr.Dataset]
+
+    def pre_extract(self, ds: xr.Dataset) -> xr.Dataset:
+        return self.pre_fn(ds)
+
+    def post_extract(self, ds: xr.Dataset) -> xr.Dataset:
+        return self.post_fn(ds)
 
 
 def build_extraction_template(
@@ -82,7 +88,7 @@ def build_extraction_template(
     build_extraction_template: Quickly build extraction template from functions for regionalization.
     ExtractionTemplate: The underlaying protocol for a workflow that extracts a regionalized dataset.
     """
-    return _SimpleExtractionTemplate(pre_extract=pre, post_extract=post)
+    return _SimpleExtractionTemplate(pre_fn=pre, post_fn=post)
 
 
 # Use class for segment weights because we're making assumptions/enforcements about the weight data's content and interactions...
